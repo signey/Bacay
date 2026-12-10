@@ -1,0 +1,92 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$room": {
+        ".read": "auth != null",
+        ".write": "auth != null",
+        ".validate": "newData.hasChildren(['state']) && newData.child('state').isString() && newData.child('state').val().length < 200000"
+      }
+    },
+    "presence": {
+      "$room": {
+        ".read": "auth != null",
+        "$uid": {
+          "$conn": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.isBoolean()"
+          }
+        }
+      }
+    },
+    "chats": {
+      "$room": {
+        ".read": "auth != null",
+        "$msg": {
+          ".write": "auth != null && !data.exists() && newData.exists()",
+          ".validate": "newData.hasChildren(['s', 'u', 't', 'at'])",
+          "s": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3"
+          },
+          "u": {
+            ".validate": "newData.val() === auth.uid"
+          },
+          "t": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 400"
+          },
+          "at": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "bacay": {
+      "rooms": {
+        "$room": {
+          ".read": "auth != null",
+          ".write": "auth != null && $room.matches(/^[a-zA-Z0-9-]{1,40}$/)",
+          ".validate": "newData.hasChildren(['state']) && newData.child('state').isString() && newData.child('state').val().length < 200000"
+        }
+      },
+      "presence": {
+        "$room": {
+          ".read": "auth != null",
+          "$uid": {
+            "$conn": {
+              ".write": "auth != null && auth.uid === $uid",
+              ".validate": "newData.isBoolean()"
+            }
+          }
+        }
+      },
+      "chats": {
+        "$room": {
+          ".read": "auth != null",
+          "$msg": {
+            ".write": "auth != null && !data.exists() && newData.exists() && $room.matches(/^[a-zA-Z0-9-]{1,40}$/)",
+            ".validate": "newData.hasChildren(['u', 'n', 't', 'at'])",
+            "u": {
+              ".validate": "newData.val() === auth.uid"
+            },
+            "n": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20"
+            },
+            "t": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 400"
+            },
+            "at": {
+              ".validate": "newData.val() === now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    }
+  }
+}
